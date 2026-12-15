@@ -1,0 +1,36 @@
+[package]
+name = "hearth"
+description = "Hearth desktop client: lightweight text and voice chat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "hearth"
+path = "src/main.rs"
+
+[dependencies]
+hearth-proto.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+hex.workspace = true
+sha2.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "accesskit", "x11", "wayland"] }
+cpal = "0.15"
+opus = "0.3"
+directories = "6"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+global-hotkey = "0.11.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_UI_Input_KeyboardAndMouse"] }
+
+[build-dependencies]
+winresource = "0.1"

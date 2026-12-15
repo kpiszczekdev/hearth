@@ -1,0 +1,28 @@
+[package]
+name = "hearth-server"
+description = "Hearth chat server: spaces with invite codes, text and voice channels, direct messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "hearth-server"
+path = "src/main.rs"
+
+[dependencies]
+rpassword = "7"
+hearth-proto.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+hex.workspace = true
+sha2.workspace = true
+getrandom.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring", "pem"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+argon2 = "0.5"

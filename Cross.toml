@@ -1,0 +1,3 @@
+# cross builds in Docker: pass the CMake setting through to the container.
+[build.env]
+passthrough = ["CMAKE_POLICY_VERSION_MINIMUM"]

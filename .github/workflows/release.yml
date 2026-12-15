@@ -1,0 +1,84 @@
+# Builds the downloads. Push a tag like v0.2.0 to publish a GitHub release, or run it
+# by hand from the Actions tab to get the files as build artifacts.
+#
+# Set the repository variable HEARTH_DEFAULT_SERVER (Settings > Secrets and variables >
+# Actions > Variables) to your public server, e.g. chat.example.com, and the Windows
+# app connects there by default. Without it the app asks for an address.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# libopus (built by the opus crate) asks for CMake 3.1, which CMake 4 refuses without this.
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+permissions:
+  contents: write
+
+jobs:
+  server-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            name: hearth-server-linux-x64
+          - target: aarch64-unknown-linux-musl
+            name: hearth-server-linux-arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install cross
+        run: cargo install cross --locked
+      # A static musl binary runs on any Linux distribution without extra libraries.
+      - name: Build
+        run: cross build --release --locked -p hearth-server --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          mkdir -p dist/${{ matrix.name }}
+          cp target/${{ matrix.target }}/release/hearth-server dist/${{ matrix.name }}/
+          cp LICENSE scripts/install-server.sh dist/${{ matrix.name }}/
+          tar -C dist -czf dist/${{ matrix.name }}.tar.gz ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.name }}.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    env:
+      # Empty unless the repository variable is set: public downloads then ask for an address.
+      HEARTH_DEFAULT_SERVER: ${{ vars.HEARTH_DEFAULT_SERVER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build and package
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: website/downloads/*.zip
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [server-linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

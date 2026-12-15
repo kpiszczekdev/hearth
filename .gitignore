@@ -1,0 +1,17 @@
+/target
+/hearth-data
+*.db
+*.db-wal
+*.db-shm
+
+# Local Claude/agent setup, not part of the project
+/.agents
+/.claude
+/skills-lock.json
+
+# Built by scripts/package.ps1; publish them with the site or as release assets
+/website/downloads
+
+# Design checks: browser profile, reports and screenshots
+/website/.taste-skill
+/website/shots
